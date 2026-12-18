@@ -330,6 +330,7 @@
     }).catch(function () { show("missing"); });
   }
 
+  setDays();
   if (/^https:\/\//.test(CFG.donateUrl)) { var d = $("donateBtn"); d.href = CFG.donateUrl; d.style.display = "flex"; }
   var id = (new URLSearchParams(location.search).get("a") || "").toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 12);
   if (id) tree(id); else home();
