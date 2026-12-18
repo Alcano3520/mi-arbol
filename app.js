@@ -137,6 +137,7 @@
       $("homeTitle").textContent = O.hero;
       $("homePitch").textContent = O.pitch;
       $("createTitle").textContent = "Crea tu " + O.thing;
+      $("createBtn").textContent = "Crear mi " + O.thing;
       $("lblModel").textContent = O.lbl[0]; $("lblColor").textContent = O.lbl[1]; $("lblDeco").textContent = O.lbl[2];
       $("dateRow").classList.toggle("hide", !O.date);
       $("cDate").required = !!O.date;
