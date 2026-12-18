@@ -55,6 +55,9 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
 .don{background:var(--acc);color:var(--dark)}.alt2{background:#1f5fbf;color:#fff}
 #occChips .pill{min-height:48px;font-size:15px}
 .burn{background:linear-gradient(90deg,#ff5a1f,#ffb347);color:#2b0e00;font-size:18px}
+.prem{display:inline-block;background:linear-gradient(90deg,#f2c14e,#fff1b8);color:#3a2a00;font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px;margin-bottom:6px}
+.premcard{background:linear-gradient(160deg,#fff7dc,#f4efe6)}.premcard ul{padding-left:20px;margin:12px 0}.premcard li{margin:4px 0}
+.ad{margin-top:16px;background:rgba(255,255,255,.06);border-radius:16px;padding:8px;min-height:60px}.adlbl{font-size:12px;opacity:.6;margin:0 0 4px;text-align:center}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -90,9 +93,11 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
       <div class="err" id="loginErr" role="alert"></div>
     </form>
     <div class="card hide" id="donateHome"></div>
+    <div class="ad hide" id="adHome"></div>
   </section>
 
   <section id="tree" class="hide">
+    <span class="prem hide" id="premBadge">✨ Premium</span>
     <h1 id="tTitle">El árbol de…</h1>
     <div class="stage" id="treeStage"><span class="hint">Arrastra para girar</span></div>
     <p class="serif" style="font-size:28px;margin:0" id="tCount"></p>
@@ -109,6 +114,25 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
           <div class="code" id="codeShow"></div>
           <p class="note">Toma captura. No se lo pases a nadie.</p>
         </div>
+      </div>
+      <div class="card hide" id="styleCard">
+        <h2>🎨 Cambiar estilo</h2>
+        <span class="lbl" id="sLblModel">Modelo</span><div class="chips" id="sModel"></div>
+        <span class="lbl" id="sLblColor">Color</span><div class="chips" id="sColor"></div>
+        <span class="lbl" id="sLblDeco">Adornos</span><div class="chips" id="sDeco"></div>
+        <button class="btn alt" id="styleSave" type="button">Guardar cambios</button>
+        <div class="err" id="styleErr" role="alert"></div>
+      </div>
+      <div class="card hide premcard" id="premCard">
+        <h2>✨ Hazlo Premium · <span id="premPrice">$1.49</span></h2>
+        <ul>
+          <li>Modelo exclusivo: <b id="premModel">Cristal</b></li>
+          <li>🎆 Fuegos artificiales cuando se abra (o cuando se queme)</li>
+          <li>Hasta 1000 mensajes (gratis: 200)</li>
+          <li>Insignia ✨ Premium</li>
+        </ul>
+        <a class="btn" id="premBtn" target="_blank" rel="noopener noreferrer">Pagar con PayPal</a>
+        <p class="note">Importante: en la nota del pago escribe el código de tu árbol: <b id="premCode"></b>. Se activa en pocas horas.</p>
       </div>
       <button class="btn burn hide" id="burnBtn" type="button">🔥 ¡Quemar el Año Viejo!</button>
       <div class="card hide" id="openedCard"><h2 id="openedTitle">Tus regalos 🎁</h2><div id="msgs"></div><button class="btn alt hide" id="dlMsgs" type="button">📄 Descargar todos mis mensajes</button></div>
@@ -133,6 +157,7 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
       <a class="btn" id="ownLink" href="./">Crea el tuyo</a>
     </div>
     <div class="card hide" id="donateThanks"></div>
+    <div class="ad hide" id="adThanks"></div>
     <div class="card hide" id="lateCard">
       <h2>Ya se abrió 🎉</h2>
       <p>Llegaste tarde para dejar un mensaje aquí, pero puedes crear el tuyo.</p>
@@ -146,10 +171,10 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
   </section>
 </main>
 <footer>
-  Hecho con cariño en Guayaquil 🇪🇨
+  Hecho con cariño en Guayaquil 🇪🇨 · <a href="privacidad.html" style="color:inherit">Privacidad</a>
 </footer>
 <script src="vendor/three.min.js?v=r128"></script>
-<script src="scenes.js?v=5"></script>
-<script src="app.js?v=5"></script>
+<script src="scenes.js?v=6"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>

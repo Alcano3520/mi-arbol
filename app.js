@@ -11,7 +11,11 @@
       kofi: "",    // ej: "https://ko-fi.com/tuusuario"
       paypal: "",  // ej: "https://paypal.me/tuusuario"
       deuna: ""    // ej: "0991234567 (Daniel P.)" → se muestra como texto para transferir por Deuna
-    }
+    },
+    // Premium: link de cobro (PayPal.me). Vacío = no se ofrece.
+    premium: { link: "", price: "1.49" },  // ej: link: "https://paypal.me/tuusuario"
+    // Publicidad (Google AdSense, requiere dominio propio). Vacío = sin anuncios.
+    ads: { client: "", slot: "" }          // ej: client: "ca-pub-1234567890123456", slot: "1234567890"
   };
   var TZ = "America/Guayaquil";
 
@@ -25,7 +29,7 @@
       hero: "Tu árbol de Navidad, lleno de mensajes.",
       models: { clasico: "Clásico", nevado: "Nevado", anillos: "Anillos", espiral: "Espiral", pino: "Pino", lowpoly: "Geométrico" },
       decos: { bolas: "Bolas", luces: "Luces", estrellas: "Estrellas", dulces: "Dulces" },
-      lbl: ["Modelo", "Color", "Adornos"], def: ["clasico", "verde", "bolas"],
+      lbl: ["Modelo", "Color", "Adornos"], def: ["clasico", "verde", "bolas"], prem: { cristal: "✨ Cristal" },
       one: "regalo", many: "regalos", done: "¡Regalo dejado! 🎉", empty: "Todavía no hay regalos.", where: "bajo el árbol",
       leave: "Déjale un regalo a {n}", btn: "Dejar mi regalo", ph: "Escribe algo bonito…", shapes: true,
       opens: "Se abren el 25 de diciembre.", share: "Déjame un regalo en mi árbol, lo abro el 25 🎄",
@@ -36,7 +40,7 @@
       hero: "Arma tu propio Año Viejo.",
       models: { sombrero: "Sombrero", gorra: "Gorra", peluca: "Peluca", corona: "Corona" },
       decos: { feliz: "Feliz", picaro: "Pícaro", bravo: "Bravo", asustado: "Asustado" },
-      lbl: ["Sombrero", "Camisa", "Cara"], def: ["sombrero", "rojo", "picaro"],
+      lbl: ["Sombrero", "Camisa", "Cara"], def: ["sombrero", "rojo", "picaro"], prem: { charro: "✨ Charro" },
       one: "papelito", many: "papelitos", done: "¡Papelito echado! 🔥", empty: "Todavía nadie ha echado papelitos.", where: "para quemar",
       leave: "Échale un papelito al Año Viejo de {n}", btn: "Echar mi papelito", ph: "Lo que quieres quemar este año, un deseo, o una línea para el testamento del Año Viejo…",
       opens: "Se quema a las 12 de la noche del 31.", share: "Arma conmigo mi Año Viejo 🔥 Escribe lo que quieres quemar, se quema a la medianoche:",
@@ -47,7 +51,7 @@
       hero: "Tu cápsula del tiempo para el próximo año.",
       models: { capsula: "Cápsula", cofre: "Cofre", botella: "Botella", reloj: "Reloj de arena" },
       decos: { estrellas: "Estrellas", confeti: "Confeti", luces: "Luces" },
-      lbl: ["Forma", "Color", "Efecto"], def: ["capsula", "plata", "estrellas"],
+      lbl: ["Forma", "Color", "Efecto"], def: ["capsula", "plata", "estrellas"], prem: { cohete: "✨ Cohete" },
       one: "mensaje", many: "mensajes", done: "¡Mensaje guardado! ⏳", empty: "Todavía no hay mensajes guardados.", where: "guardados",
       leave: "Guárdale un mensaje a {n} para el futuro", btn: "Guardar mi mensaje", ph: "Un mensaje para leer en el próximo Año Nuevo: un deseo, un recuerdo, una predicción…",
       opens: "Se abre en Año Nuevo {y}.", share: "Déjame un mensaje en mi cápsula del tiempo ⏳ La abro en Año Nuevo {y}:",
@@ -58,7 +62,7 @@
       hero: "Tu cumpleaños, lleno de mensajes.",
       models: { p1: "1 piso", p2: "2 pisos", p3: "3 pisos", cupcake: "Cupcake" },
       decos: { velas: "Velas", chispas: "Chispas", fresas: "Fresas", corazones: "Corazones" },
-      lbl: ["Pastel", "Crema", "Decoración"], def: ["p2", "rosa", "velas"],
+      lbl: ["Pastel", "Crema", "Decoración"], def: ["p2", "rosa", "velas"], prem: { p5: "✨ 5 pisos" },
       one: "regalo", many: "regalos", done: "¡Regalo dejado! 🎂", empty: "Todavía no hay regalos.", where: "junto al pastel",
       leave: "Déjale un regalo a {n} por su cumple", btn: "Dejar mi regalo", ph: "Tu saludo de cumpleaños…", shapes: true, date: true,
       opens: "Se abren el {d}.", share: "Déjame un regalo por mi cumple 🎂 Los abro el {d}:",
@@ -185,6 +189,17 @@
     });
   }
 
+  /* ====== PUBLICIDAD ====== */
+  var adsLoaded = false;
+  function adSlot(el) {
+    var a = CFG.ads;
+    if (!el || !/^ca-pub-\d{10,20}$/.test(a.client) || !/^\d{5,20}$/.test(a.slot)) return;
+    if (!adsLoaded) { var sc = document.createElement("script"); sc.async = true; sc.crossOrigin = "anonymous"; sc.src = "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" + a.client; document.head.appendChild(sc); adsLoaded = true; }
+    el.innerHTML = '<p class="adlbl">Publicidad</p><ins class="adsbygoogle" style="display:block" data-ad-client="' + a.client + '" data-ad-slot="' + a.slot + '" data-ad-format="auto" data-full-width-responsive="true"></ins>';
+    el.classList.remove("hide");
+    try { (window.adsbygoogle = window.adsbygoogle || []).push({}); } catch (e) {}
+  }
+
   var DEMO = [{ wrap: "rojo", shape: "caja" }, { wrap: "dorado", shape: "alta" }, { wrap: "azul", shape: "cubo" }, { wrap: "verde", shape: "plana" }, { wrap: "rosa", shape: "caja" }];
 
   /* ====== INICIO ====== */
@@ -237,6 +252,7 @@
         .catch(function (err) { $("loginErr").textContent = err.message; b.disabled = false; });
     };
     donateBlock($("donateHome"), "Esta página es gratis y la hice en Guayaquil. Si te gustó, puedes apoyarme para mantenerla.");
+    adSlot($("adHome"));
   }
 
   /* ====== ÁRBOL / CAJITA ====== */
@@ -250,9 +266,11 @@
       $("days").textContent = O.emoji + " " + countdown(openAt, now);
       document.title = fill(O.title, ctx);
       $("tTitle").textContent = fill(O.title, ctx);
+      $("premBadge").classList.toggle("hide", !t.premium);
       var v = E.makeViewer($("treeStage"));
       var opts = { name: t.name, year: yearOf(new Date(openAt.getTime() - 864e5)), burned: t.occasion === "anioviejo" && open && !isOwner };
       v.set(t.occasion, t.model, t.color, t.deco, gifts, opts);
+      if (t.premium && open && (t.occasion !== "anioviejo" || !isOwner)) v.fireworks(true);
       var countTxt = function (n) { return n ? n + " " + (n === 1 ? O.one : O.many) + " " + O.where : O.empty; };
       $("tCount").textContent = countTxt(gifts.length);
       var slug = String(t.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mi";
@@ -273,6 +291,33 @@
           (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { $("copyBtn").textContent = "¡Listo!"; }, function () { $("shareUrl").select(); });
         };
         if (store.get("fresh_" + id)) { $("codeBox").classList.remove("hide"); $("codeShow").textContent = mine.code; }
+        // editar estilo
+        var es = { model: t.model, color: t.color, deco: t.deco }, models = {};
+        Object.keys(O.models).forEach(function (k) { models[k] = O.models[k]; });
+        Object.keys(O.prem || {}).forEach(function (k) { models[k] = O.prem[k] + (t.premium ? "" : " 🔒"); });
+        $("styleCard").classList.remove("hide");
+        $("sLblModel").textContent = O.lbl[0]; $("sLblColor").textContent = O.lbl[1]; $("sLblDeco").textContent = O.lbl[2];
+        var preview = function () { v.set(t.occasion, es.model, es.color, es.deco, gifts, opts); };
+        pills($("sModel"), models, es.model, function (k) {
+          if (O.prem && O.prem[k] && !t.premium) { $("styleErr").textContent = "Ese modelo es Premium ✨ Mira abajo cómo activarlo."; return; }
+          $("styleErr").textContent = ""; es.model = k; preview();
+        });
+        swatches($("sColor"), COLORS, es.color, function (k) { es.color = k; preview(); });
+        pills($("sDeco"), O.decos, es.deco, function (k) { es.deco = k; preview(); });
+        $("styleSave").onclick = function () {
+          var b = $("styleSave"); b.disabled = true; $("styleErr").textContent = "";
+          rpc("arbol_update_style", { p_id: id, p_code: mine.code, p_color: es.color, p_model: es.model, p_deco: es.deco })
+            .then(function () { b.textContent = "¡Guardado! ✅"; setTimeout(function () { b.textContent = "Guardar cambios"; b.disabled = false; }, 1500); t.model = es.model; t.color = es.color; t.deco = es.deco; })
+            .catch(function (err) { $("styleErr").textContent = err.message; b.disabled = false; });
+        };
+        // premium
+        if (!t.premium && /^https:\/\//.test(CFG.premium.link)) {
+          $("premCard").classList.remove("hide");
+          $("premPrice").textContent = "$" + CFG.premium.price;
+          $("premModel").textContent = Object.keys(O.prem || {}).map(function (k) { return O.prem[k].replace("✨ ", ""); }).join(", ") || "exclusivo";
+          $("premCode").textContent = id;
+          $("premBtn").href = CFG.premium.link.replace(/\/$/, "") + "/" + CFG.premium.price + "USD";
+        }
         rpc("arbol_open", { p_id: id, p_code: mine.code }).then(function (o) {
           if (o.locked) return;
           var showMsgs = function () {
@@ -289,7 +334,7 @@
           };
           if (t.occasion === "anioviejo") {
             $("burnBtn").classList.remove("hide");
-            $("burnBtn").onclick = function () { $("burnBtn").disabled = true; $("burnBtn").textContent = "🔥 Quemando…"; v.burn(function () { $("burnBtn").classList.add("hide"); showMsgs(); }); };
+            $("burnBtn").onclick = function () { $("burnBtn").disabled = true; $("burnBtn").textContent = "🔥 Quemando…"; v.burn(function () { $("burnBtn").classList.add("hide"); if (t.premium) v.fireworks(true); showMsgs(); }); };
           } else showMsgs();
         }).catch(function () {});
         return;
@@ -320,6 +365,7 @@
             gifts.push({ wrap: gsel.wrap, shape: gsel.shape }); v.set(t.occasion, t.model, t.color, t.deco, gifts, opts);
             $("tCount").textContent = countTxt(gifts.length);
             donateBlock($("donateThanks"), "Esta página es gratis. Si te gustó, puedes invitarme un café para mantenerla.");
+            adSlot($("adThanks"));
           })
           .catch(function (err) { $("giftErr").textContent = err.message; b.disabled = false; });
       };

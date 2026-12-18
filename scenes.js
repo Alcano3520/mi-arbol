@@ -6,7 +6,7 @@
 
   function rng(seed) { var s = seed >>> 0 || 1; return function () { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
 
-  function fallback(stage) { stage.insertAdjacentHTML("afterbegin", '<div class="fallback">🎁</div>'); return { set: function () {}, burn: function () {} }; }
+  function fallback(stage) { stage.insertAdjacentHTML("afterbegin", '<div class="fallback">🎁</div>'); return { set: function () {}, burn: function (cb) { if (cb) cb(); }, fireworks: function () {} }; }
 
   function makeViewer(stage) {
     var T = window.THREE, renderer;
@@ -41,6 +41,27 @@
       return { p: p, life: life, n: n, on: 0 };
     })();
 
+    // fuegos artificiales (premium)
+    var fw = { list: [], on: false, next: 0 };
+    function burst() {
+      var n = 90, pos = new Float32Array(n * 3), vel = [], cols = [0xff4d6d, 0xffd166, 0x4cc9f0, 0x80ffdb, 0xf72585, 0xffffff];
+      var cx = (Math.random() - 0.5) * 7, cy = 5 + Math.random() * 2.5, cz = -2 - Math.random() * 2;
+      for (var i = 0; i < n; i++) { pos[i * 3] = cx; pos[i * 3 + 1] = cy; pos[i * 3 + 2] = cz; var a = Math.random() * 6.28, b = Math.acos(2 * Math.random() - 1), sp = 2 + Math.random() * 1.5; vel.push([Math.sin(b) * Math.cos(a) * sp, Math.cos(b) * sp, Math.sin(b) * Math.sin(a) * sp]); }
+      var g = new T.BufferGeometry(); g.setAttribute("position", new T.BufferAttribute(pos, 3));
+      var p = new T.Points(g, new T.PointsMaterial({ color: cols[Math.floor(Math.random() * cols.length)], size: 0.13, transparent: true, opacity: 1, blending: T.AdditiveBlending, depthWrite: false }));
+      scene.add(p); fw.list.push({ p: p, v: vel, t: 0 });
+    }
+    function fwStep(dt, t) {
+      if (fw.on && t > fw.next) { burst(); fw.next = t + 0.5 + Math.random() * 0.9; }
+      for (var k = fw.list.length - 1; k >= 0; k--) {
+        var f = fw.list[k], pos = f.p.geometry.attributes.position; f.t += dt;
+        for (var i = 0; i < pos.count; i++) { var v = f.v[i]; v[1] -= 1.6 * dt; v[0] *= 0.985; v[1] *= 0.985; v[2] *= 0.985; pos.setXYZ(i, pos.getX(i) + v[0] * dt, pos.getY(i) + v[1] * dt, pos.getZ(i) + v[2] * dt); }
+        pos.needsUpdate = true; f.p.material.opacity = Math.max(0, 1 - f.t / 2.2);
+        if (f.t > 2.2) { scene.remove(f.p); f.p.geometry.dispose(); f.p.material.dispose(); fw.list.splice(k, 1); }
+      }
+    }
+    function fireworks(on) { fw.on = on !== false; }
+
     function mat(c, o) { o = o || {}; return new T.MeshStandardMaterial({ color: c, roughness: o.r == null ? 0.55 : o.r, metalness: o.m || 0, flatShading: !!o.flat, emissive: o.e || 0x000000, emissiveIntensity: o.ei || 1, transparent: o.op != null, opacity: o.op == null ? 1 : o.op, side: o.ds ? T.DoubleSide : T.FrontSide }); }
     function shade(hex, k) { var c = new T.Color(hex); c.offsetHSL(0, 0, k); return c; }
     function mesh(g, m, x, y, z) { var o = new T.Mesh(g, m); o.position.set(x || 0, y || 0, z || 0); return o; }
@@ -64,7 +85,13 @@
     function navidad(grp, c, model, deco, r) {
       var c1 = new T.Color(c), c2 = shade(c, -0.08), i, g, m, body;
       grp.add(mesh(new T.CylinderGeometry(0.22, 0.26, 0.7, 16), mat(0x5a3a22, { r: 0.9 }), 0, 0.35));
-      if (model === "anillos") {
+      if (model === "cristal") {
+        var glassM = new T.MeshStandardMaterial({ color: c1, transparent: true, opacity: 0.55, roughness: 0.05, metalness: 0.2, emissive: c1, emissiveIntensity: 0.25, flatShading: true });
+        for (i = 0; i < 4; i++) { m = mesh(new T.ConeGeometry(1.75 - i * 0.37, 1.55, 8), glassM, 0, 1.0 + i * 0.78); m.rotation.y = i * 0.4; grp.add(m); }
+        for (i = 0; i < 30; i++) { var lm = new T.MeshStandardMaterial({ color: 0xffffff, emissive: 0xfff3c4, emissiveIntensity: 1 }); st.lights.push({ m: lm, ph: r() * 6, sp: 1 + r() * 2 }); var yy0 = 0.6 + r() * 3, rr0 = Math.max(0.1, 1.5 * (4.1 - yy0) / 3.7) * r(), aa0 = r() * 6.28; grp.add(mesh(new T.SphereGeometry(0.05, 8, 6), lm, Math.cos(aa0) * rr0, yy0, Math.sin(aa0) * rr0)); }
+        glow.intensity = 1;
+        body = { top: 4.19, y0: 0.45, y1: 3.75, env: function (y) { return Math.max(0.12, 1.72 * (4.15 - y) / 3.7); } };
+      } else if (model === "anillos") {
         for (i = 0; i < 9; i++) { var rb = 1.65 - i * 0.16; grp.add(mesh(new T.CylinderGeometry(rb - 0.12, rb, 0.3, 48), mat(i % 2 ? c1 : c2, { r: 0.45 }), 0, 0.68 + i * 0.36)); }
         body = { top: 3.97, y0: 0.6, y1: 3.6, env: function (y) { return Math.max(0.25, 1.7 - (y - 0.55) * 0.45) + 0.02; } };
       } else if (model === "espiral") {
@@ -99,7 +126,7 @@
         grp.add(o);
       }
       var star = starMesh(); star.position.y = body.top + 0.25; grp.add(star); st.spin.push(star);
-      glow.intensity = deco === "luces" ? 0.9 : 0;
+      if (model !== "cristal") glow.intensity = deco === "luces" ? 0.9 : 0;
     }
     function ornament(deco, idx, r) {
       var cols, o, m;
@@ -175,6 +202,13 @@
         var vis = mesh(new T.CylinderGeometry(0.45, 0.45, 0.04, 24, 1, false, -Math.PI / 2, Math.PI), mat(0xd9463b), 0, 2.98, 0.2); man.add(vis);
       } else if (model === "peluca") {
         for (i = 0; i < 26; i++) { var a = r() * Math.PI * 2, b = r() * 1.2; man.add(mesh(new T.SphereGeometry(0.16, 8, 6), mat(0xffcc00, { r: 0.9 }), Math.cos(a) * 0.42 * Math.sin(b), 2.95 + Math.cos(b) * 0.3, -0.05 + Math.sin(a) * 0.42 * Math.sin(b) - 0.05)); }
+      } else if (model === "charro") {
+        var felt = mat(0x1d1d22, { r: 0.8 }), gold = mat(0xf2c14e, { m: 0.6, r: 0.3 });
+        var brim = mesh(new T.CylinderGeometry(1.45, 1.45, 0.06, 48), felt, 0, 3.0, -0.05); man.add(brim);
+        man.add(mesh(new T.TorusGeometry(1.45, 0.06, 8, 48), gold, 0, 3.03, -0.05).rotateX(Math.PI / 2));
+        man.add(mesh(new T.ConeGeometry(0.5, 0.85, 32), felt, 0, 3.45, -0.05));
+        man.add(mesh(new T.CylinderGeometry(0.47, 0.5, 0.12, 32), gold, 0, 3.12, -0.05));
+        for (i = 0; i < 12; i++) { var ch = i / 12 * Math.PI * 2; man.add(mesh(new T.SphereGeometry(0.05, 6, 6), gold, Math.cos(ch) * 1.1, 3.05, -0.05 + Math.sin(ch) * 1.1)); }
       } else if (model === "corona") {
         var cr = mesh(new T.CylinderGeometry(0.42, 0.42, 0.3, 16, 1, true), mat(0xf2c14e, { m: 0.7, r: 0.3, ds: true }), 0, 3.25, -0.05); man.add(cr);
         for (i = 0; i < 8; i++) { var aa = i / 8 * Math.PI * 2; man.add(mesh(new T.ConeGeometry(0.08, 0.22, 6), mat(0xf2c14e, { m: 0.7, r: 0.3 }), Math.cos(aa) * 0.42, 3.5, -0.05 + Math.sin(aa) * 0.42)); }
@@ -213,6 +247,15 @@
         var paper = mesh(new T.CylinderGeometry(0.25, 0.25, 1.6, 16), mat(0xf6e7b0), 0, 0.8); paper.rotation.z = Math.PI / 2; g.add(paper);
         g.add(mesh(new T.TorusGeometry(0.26, 0.04, 8, 16), mat(0xd9463b), 0, 0.8).rotateY(Math.PI / 2));
         g.rotation.y = 0.5; st.topY = 1.8;
+      } else if (model === "cohete") {
+        var rk = new T.Group(), white = mat(0xf4f4f4, { m: 0.2, r: 0.35 });
+        rk.add(mesh(new T.CylinderGeometry(0.6, 0.6, 2.0, 32), white));
+        rk.add(mesh(new T.ConeGeometry(0.6, 1.0, 32), metal, 0, 1.5));
+        rk.add(mesh(new T.CircleGeometry(0.25, 24), mat(0x9fd8ff, { e: 0x3a7aa0, ei: 0.6 }), 0, 0.4, 0.61));
+        for (i = 0; i < 3; i++) { var fa = i / 3 * Math.PI * 2, fin = mesh(new T.BoxGeometry(0.08, 0.7, 0.6), metal, Math.cos(fa) * 0.7, -0.75, Math.sin(fa) * 0.7); fin.rotation.y = -fa; rk.add(fin); }
+        var fm2 = new T.MeshStandardMaterial({ color: 0xffb347, emissive: 0xff6600, emissiveIntensity: 1.6 });
+        var flame = mesh(new T.ConeGeometry(0.38, 0.9, 16), fm2, 0, -1.45); flame.rotation.x = Math.PI; rk.add(flame); st.flames.push(flame); st.lights.push({ m: fm2, ph: 0, sp: 15 });
+        rk.position.y = 1.9; g.add(rk); st.float = rk; st.topY = 3.5; glow.intensity = 0.8;
       } else if (model === "reloj") {
         var sand = mat(0xe8c27a, { r: 0.9 });
         var gl = new T.MeshStandardMaterial({ color: 0xffffff, transparent: true, opacity: 0.3, roughness: 0.05 });
@@ -244,7 +287,7 @@
     function cumple(grp, c, model, deco, r) {
       var cream = mat(c, { r: 0.6 }), sponge = mat(shade(c, 0.12), { r: 0.7 }), i, k;
       grp.add(mesh(new T.CylinderGeometry(2.0, 2.0, 0.08, 48), mat(0xffffff, { m: 0.4, r: 0.3 }), 0, 0.04));
-      var tiers = model === "p3" ? [[1.55, 0.9], [1.1, 0.8], [0.7, 0.7]] : model === "p2" ? [[1.5, 1.0], [0.95, 0.9]] : model === "p1" ? [[1.5, 1.2]] : null;
+      var tiers = model === "p5" ? [[1.7, 0.6], [1.4, 0.55], [1.1, 0.5], [0.8, 0.45], [0.5, 0.4]] : model === "p3" ? [[1.55, 0.9], [1.1, 0.8], [0.7, 0.7]] : model === "p2" ? [[1.5, 1.0], [0.95, 0.9]] : model === "p1" ? [[1.5, 1.2]] : null;
       var y = 0.08, topR, topY;
       if (tiers) {
         tiers.forEach(function (t, idx) {
@@ -389,12 +432,13 @@
         if (b >= 1) { st.burnable.visible = false; fire.on = 0; ashes(root.children[0], rng(3)); st.burnT = -1; glow.intensity = 0.3; if (st.onBurn) st.onBurn(); }
       }
       if (fire.p.visible) fireStep(dt);
+      if (fw.on || fw.list.length) fwStep(dt, t);
       renderer.render(scene, camera);
     })();
 
     // foto del escenario (PNG)
     function snapshot() { renderer.render(scene, camera); return renderer.domElement.toDataURL("image/png"); }
-    return { set: set, burn: burn, snapshot: snapshot };
+    return { set: set, burn: burn, snapshot: snapshot, fireworks: fireworks };
   }
 
   window.Escenas = { makeViewer: makeViewer, COLORS: COLORS, WRAPS: WRAPS };
