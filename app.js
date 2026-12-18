@@ -121,6 +121,70 @@
     el.classList.remove("hide");
   }
 
+  /* ====== DESCARGAS (imágenes para el estado de WhatsApp) ====== */
+  function loadImg(src) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = src; }); }
+  function wrapLines(x, text, maxW) {
+    var out = [];
+    String(text).split(/\n/).forEach(function (par) {
+      var line = "";
+      par.split(/\s+/).forEach(function (w) {
+        var test = line ? line + " " + w : w;
+        if (x.measureText(test).width > maxW && line) { out.push(line); line = w; }
+        else line = test;
+        while (x.measureText(line).width > maxW) { var k = line.length - 1; while (k > 1 && x.measureText(line.slice(0, k)).width > maxW) k--; out.push(line.slice(0, k)); line = line.slice(k); }
+      });
+      out.push(line);
+    });
+    return out;
+  }
+  function bg(x, w, h) { var g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, "#16503f"); g.addColorStop(1, "#0a2a20"); x.fillStyle = g; x.fillRect(0, 0, w, h); }
+  function saveCanvas(c, name) {
+    c.toBlob(function (blob) {
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+      document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1500);
+    }, "image/png");
+  }
+  var SERIF = '"Instrument Serif", Georgia, serif', SANS = "Inter, system-ui, sans-serif";
+  function downloadScene(v, title, line1, line2, file) {
+    var shot; try { shot = v.snapshot && v.snapshot(); } catch (e) { shot = null; }
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return ready.then(function () { return shot ? loadImg(shot) : null; }).then(function (img) {
+      var W = 1080, H = 1920, c = document.createElement("canvas"); c.width = W; c.height = H; var x = c.getContext("2d");
+      bg(x, W, H); x.fillStyle = "#f4efe6"; x.textAlign = "center";
+      x.font = "92px " + SERIF; wrapLines(x, title, W - 140).slice(0, 3).forEach(function (l, i) { x.fillText(l, W / 2, 230 + i * 100); });
+      if (img) { var s = Math.min((W - 40) / img.width, 1100 / img.height), iw = img.width * s, ih = img.height * s; x.drawImage(img, (W - iw) / 2, 470, iw, ih); }
+      x.font = "64px " + SERIF; x.fillText(line1, W / 2, 1660);
+      x.font = "italic 48px " + SERIF; x.globalAlpha = 0.9; x.fillText(line2, W / 2, 1735); x.globalAlpha = 1;
+      x.font = "600 34px " + SANS; x.fillStyle = "#e8b04b"; x.fillText(location.host + location.pathname.replace(/[^\/]*$/, ""), W / 2, 1850);
+      saveCanvas(c, file);
+    });
+  }
+  function downloadMsgs(title, msgs, file) {
+    var W = 1080, pad = 70, cardW = W - pad * 2, c = document.createElement("canvas"), x = c.getContext("2d");
+    var ready = document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve();
+    return ready.then(function () {
+      x.font = "40px " + SANS;
+      var blocks = msgs.map(function (m) { return { from: m.from, color: WRAPS[m.wrap] || WRAPS.rojo, lines: wrapLines(x, m.message, cardW - 90) }; });
+      var H = 330 + blocks.reduce(function (a, b) { return a + 130 + b.lines.length * 54 + 30; }, 0) + 140;
+      H = Math.min(H, 16000); c.width = W; c.height = H; x = c.getContext("2d");
+      bg(x, W, H); x.fillStyle = "#f4efe6"; x.textAlign = "center"; x.font = "84px " + SERIF;
+      wrapLines(x, title, W - 140).slice(0, 2).forEach(function (l, i) { x.fillText(l, W / 2, 150 + i * 92); });
+      var y = 330; x.textAlign = "left";
+      blocks.forEach(function (b) {
+        var h = 110 + b.lines.length * 54;
+        if (y + h > H - 140) return;
+        x.fillStyle = "#ffffff"; x.beginPath(); if (x.roundRect) x.roundRect(pad, y, cardW, h, 28); else x.rect(pad, y, cardW, h); x.fill();
+        x.fillStyle = b.color; x.fillRect(pad, y + 18, 12, h - 36);
+        x.fillStyle = "#13221c"; x.font = "700 38px " + SANS; x.fillText("De: " + b.from, pad + 45, y + 62);
+        x.font = "40px " + SANS; b.lines.forEach(function (l, i) { x.fillText(l, pad + 45, y + 118 + i * 54); });
+        y += h + 30;
+      });
+      x.textAlign = "center"; x.font = "600 34px " + SANS; x.fillStyle = "#e8b04b";
+      x.fillText(location.host + location.pathname.replace(/[^\/]*$/, ""), W / 2, H - 60);
+      saveCanvas(c, file);
+    });
+  }
+
   var DEMO = [{ wrap: "rojo", shape: "caja" }, { wrap: "dorado", shape: "alta" }, { wrap: "azul", shape: "cubo" }, { wrap: "verde", shape: "plana" }, { wrap: "rosa", shape: "caja" }];
 
   /* ====== INICIO ====== */
@@ -191,6 +255,13 @@
       v.set(t.occasion, t.model, t.color, t.deco, gifts, opts);
       var countTxt = function (n) { return n ? n + " " + (n === 1 ? O.one : O.many) + " " + O.where : O.empty; };
       $("tCount").textContent = countTxt(gifts.length);
+      var slug = String(t.name).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "mi";
+      $("dlBtn").classList.remove("hide");
+      $("dlBtn").onclick = function () {
+        var b = $("dlBtn"); b.disabled = true;
+        downloadScene(v, fill(O.title, ctx), $("tCount").textContent, $("tOpen").textContent, t.occasion + "-" + slug + ".png")
+          .then(function () { b.disabled = false; }, function () { b.disabled = false; });
+      };
       $("tOpen").textContent = open ? (t.occasion === "anioviejo" ? "¡Llegó la medianoche! 🔥 Feliz Año Nuevo." : "¡Ya se pueden abrir!") : fill(O.opens, ctx);
 
       if (isOwner) {
@@ -210,6 +281,10 @@
             $("msgs").innerHTML = o.gifts.length ? o.gifts.map(function (g, i) {
               return '<div class="msg" style="border-color:' + (WRAPS[g.wrap] || WRAPS.rojo) + ";animation-delay:" + (i * 0.12) + 's"><b>De: ' + esc(g.from) + "</b><p>" + esc(g.message) + "</p></div>";
             }).join("") : "<p>No llegaron mensajes esta vez.</p>";
+            if (o.gifts.length) {
+              $("dlMsgs").classList.remove("hide");
+              $("dlMsgs").onclick = function () { downloadMsgs($("openedTitle").textContent.replace(/[^\p{L}\p{N}\s]/gu, "").trim() + " · " + t.name, o.gifts, "mensajes-" + slug + ".png"); };
+            }
             donateBlock($("donateOwner"), "¿Te gustaron tus mensajes? Puedes apoyar para que esta página siga gratis.");
           };
           if (t.occasion === "anioviejo") {

@@ -392,7 +392,9 @@
       renderer.render(scene, camera);
     })();
 
-    return { set: set, burn: burn };
+    // foto del escenario (PNG)
+    function snapshot() { renderer.render(scene, camera); return renderer.domElement.toDataURL("image/png"); }
+    return { set: set, burn: burn, snapshot: snapshot };
   }
 
   window.Escenas = { makeViewer: makeViewer, COLORS: COLORS, WRAPS: WRAPS };

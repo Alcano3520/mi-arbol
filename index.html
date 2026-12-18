@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://syxzopyevfuwymmltbwn.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src https://syxzopyevfuwymmltbwn.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
 <title>Mi Árbol · Mensajes sorpresa</title>
 <meta name="description" content="Crea tu árbol de Navidad, tu Año Viejo, tu cápsula del tiempo o tu pastel de cumpleaños en 3D. Tus amigos te dejan mensajes que se abren en la fecha especial.">
@@ -97,6 +97,7 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
     <div class="stage" id="treeStage"><span class="hint">Arrastra para girar</span></div>
     <p class="serif" style="font-size:28px;margin:0" id="tCount"></p>
     <p class="sub" id="tOpen">Se abren el 25 de diciembre.</p>
+    <button class="btn alt hide" id="dlBtn" type="button">📸 Descargar imagen para tu estado</button>
 
     <div id="ownerBox" class="hide">
       <div class="card">
@@ -110,7 +111,7 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
         </div>
       </div>
       <button class="btn burn hide" id="burnBtn" type="button">🔥 ¡Quemar el Año Viejo!</button>
-      <div class="card hide" id="openedCard"><h2 id="openedTitle">Tus regalos 🎁</h2><div id="msgs"></div></div>
+      <div class="card hide" id="openedCard"><h2 id="openedTitle">Tus regalos 🎁</h2><div id="msgs"></div><button class="btn alt hide" id="dlMsgs" type="button">📄 Descargar todos mis mensajes</button></div>
       <div class="card hide" id="donateOwner"></div>
     </div>
 
@@ -148,7 +149,7 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
   Hecho con cariño en Guayaquil 🇪🇨
 </footer>
 <script src="vendor/three.min.js?v=r128"></script>
-<script src="scenes.js?v=3"></script>
-<script src="app.js?v=4"></script>
+<script src="scenes.js?v=5"></script>
+<script src="app.js?v=5"></script>
 </body>
 </html>
