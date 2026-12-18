@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mi Árbol · Déjame un regalo</title>
+<meta name="description" content="Crea tu árbol de Navidad, comparte el link y tus amigos te dejan regalos con mensajes que se abren el 25 de diciembre.">
+<meta property="og:title" content="Déjame un regalo en mi árbol 🎄">
+<meta property="og:description" content="Los regalos se abren el 25 de diciembre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ====== CONFIGURACIÓN ====== */
+:root{--bg:#0f3b2e;--bg2:#0a2a20;--snow:#f4efe6;--ink:#f4efe6;--dark:#13221c;--acc:#e8b04b;--red:#d9463b}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(ellipse at top,#16503f,var(--bg) 45%,var(--bg2));color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400;line-height:1.05;margin:0}
+h1{font-size:clamp(40px,9vw,64px)}h2{font-size:clamp(28px,6vw,40px)}
+main{max-width:560px;margin:0 auto;padding:20px 18px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;font-size:14px;opacity:.85;margin-bottom:12px}
+.top a{color:inherit;text-decoration:none;font-family:"Instrument Serif",serif;font-size:22px}
+.badge{background:rgba(255,255,255,.1);padding:4px 12px;border-radius:99px}
+.stage{position:relative;margin:8px 0 18px}
+.stage svg{display:block;width:100%;height:auto}
+.card{background:var(--snow);color:var(--dark);border-radius:22px;padding:22px;margin-top:16px}
+.card h2{color:var(--dark)}
+label{display:block;font-weight:600;font-size:14px;margin:14px 0 6px}
+input,textarea{width:100%;font:16px Inter,sans-serif;padding:12px 14px;border:2px solid #d9d2c4;border-radius:14px;background:#fff;color:var(--dark)}
+input:focus,textarea:focus{outline:none;border-color:var(--bg)}
+textarea{min-height:110px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:50px;margin-top:16px;border:0;border-radius:99px;background:var(--red);color:#fff;font:700 16px Inter,sans-serif;cursor:pointer;text-decoration:none}
+.btn.alt{background:var(--bg);}.btn.ghost{background:transparent;border:2px solid currentColor;color:inherit}
+.btn:disabled{opacity:.6}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer}
+.chip[aria-pressed=true]{border-color:var(--dark);box-shadow:0 0 0 3px #fff inset}
+.link{display:flex;gap:8px;margin-top:8px}.link input{flex:1;font-size:14px}
+.link button{border:0;border-radius:12px;background:var(--dark);color:#fff;padding:0 16px;font-weight:700;cursor:pointer}
+.code{font:700 28px/1 ui-monospace,monospace;letter-spacing:4px;background:#fff;border:2px dashed var(--red);border-radius:14px;padding:14px;text-align:center;margin:8px 0}
+.note{font-size:14px;opacity:.75}
+.err{color:var(--red);font-weight:600;font-size:14px;min-height:20px;margin-top:8px}
+.msg{background:#fff;border-radius:16px;padding:16px;margin-top:12px;border-left:6px solid var(--red);animation:pop .5s ease both}
+.msg b{display:block;margin-bottom:4px}.msg p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}}
+.sub{font-family:"Instrument Serif",serif;font-style:italic;font-size:24px;opacity:.9}
+footer{text-align:center;font-size:14px;opacity:.8;padding:10px 18px 30px}
+footer a{color:var(--acc)}
+.donate{display:none;margin:0 auto 12px;max-width:320px;background:var(--acc);color:var(--dark)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="./">Mi Árbol</a><span class="badge" id="days"></span></div>
+
+  <!-- INICIO -->
+  <section id="home" class="hide">
+    <h1>Tu árbol de Navidad, lleno de mensajes.</h1>
+    <p class="sub">Comparte tu link. Tus amigos dejan regalos. Se abren el 25.</p>
+    <div class="stage" id="homeTree"></div>
+    <form class="card" id="createForm">
+      <h2>Crea tu árbol</h2>
+      <label for="cName">Tu nombre</label>
+      <input id="cName" maxlength="40" placeholder="Ej: Daniel" required autocomplete="given-name">
+      <label>Color del árbol</label>
+      <div class="chips" id="colorChips"></div>
+      <button class="btn" id="createBtn">Crear mi árbol</button>
+      <div class="err" id="createErr"></div>
+    </form>
+    <form class="card" id="loginForm">
+      <h2>¿Ya tienes árbol?</h2>
+      <label for="lId">Link o código del árbol</label>
+      <input id="lId" placeholder="Ej: abc123">
+      <label for="lCode">Tu código secreto</label>
+      <input id="lCode" placeholder="Ej: 4D35A9F2" autocomplete="off">
+      <button class="btn alt">Entrar</button>
+      <div class="err" id="loginErr"></div>
+    </form>
+  </section>
+
+  <!-- ÁRBOL -->
+  <section id="tree" class="hide">
+    <h1 id="tTitle">El árbol de…</h1>
+    <div class="stage" id="treeArt"></div>
+    <p class="serif" style="font-size:26px;margin:0" id="tCount"></p>
+    <p class="sub" style="margin-top:2px" id="tOpen">Se abren el 25 de diciembre.</p>
+
+    <!-- dueño -->
+    <div id="ownerBox" class="hide">
+      <div class="card" id="shareCard">
+        <h2>Comparte tu árbol</h2>
+        <div class="link"><input id="shareUrl" readonly><button id="copyBtn" type="button">Copiar</button></div>
+        <a class="btn" id="waBtn" target="_blank" rel="noopener">Compartir por WhatsApp</a>
+        <div id="codeBox" class="hide">
+          <label>Tu código secreto (guárdalo, lo necesitas para abrir tus regalos)</label>
+          <div class="code" id="codeShow"></div>
+          <p class="note">Toma captura. Si lo pierdes, no podrás abrir tus regalos desde otro celular.</p>
+        </div>
+      </div>
+      <div class="card hide" id="openedCard"><h2>Tus regalos 🎁</h2><div id="msgs"></div></div>
+    </div>
+
+    <!-- visitante -->
+    <form class="card hide" id="giftForm">
+      <h2 id="gTitle">Déjale un regalo</h2>
+      <label for="gFrom">Tu nombre</label>
+      <input id="gFrom" maxlength="40" required autocomplete="given-name">
+      <label for="gMsg">Tu mensaje</label>
+      <textarea id="gMsg" maxlength="500" required placeholder="Escribe algo bonito…"></textarea>
+      <label>Papel de regalo</label>
+      <div class="chips" id="wrapChips"></div>
+      <button class="btn" id="giftBtn">Dejar mi regalo</button>
+      <div class="err" id="giftErr"></div>
+    </form>
+    <div class="card hide" id="thanks">
+      <h2>¡Regalo dejado! 🎉</h2>
+      <p>Se abrirá el 25 de diciembre. Mientras tanto…</p>
+      <a class="btn" href="./">Crea tu propio árbol</a>
+    </div>
+  </section>
+
+  <section id="missing" class="hide">
+    <h1>Este árbol no existe.</h1>
+    <a class="btn" href="./">Crear mi árbol</a>
+  </section>
+</main>
+
+<footer>
+  <a class="btn donate" id="donateBtn" target="_blank" rel="noopener">☕ Apoya este proyecto</a>
+  Hecho con cariño en Guayaquil 🇪🇨
+</footer>
+
+<script>
+{
+/* ====== CONFIGURACIÓN: cambia solo esto ====== */
+const CFG = {
+  url: "https://syxzopyevfuwymmltbwn.supabase.co",
+  key: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InN5eHpvcHlldmZ1d3ltbWx0YnduIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NTIzNjkwMzYsImV4cCI6MjA2Nzk0NTAzNn0.fnxkNI4Hm4GgTAR8p1gsyeI8XPbmtDl0dF9PqxiMxsM",
+  donateUrl: "" // ← pon aquí tu link de donaciones (PayPal.me, Ko-fi, Buy Me a Coffee). Vacío = botón oculto.
+};
+/* ============================================== */
+
+const $ = id => document.getElementById(id);
+const COLORS = {rosa:["#f3b6c4","#e48ea3"],verde:["#5fae7a","#3f8a5a"],azul:["#8fb8e8","#5f8fcc"],dorado:["#f0cf7a","#d6a843"]};
+const WRAPS = {rojo:"#d9463b",azul:"#3b6fd9",dorado:"#e8b04b",verde:"#2f9e62",morado:"#8a4fd1"};
+const OPEN = new Date("2026-12-25T00:00:00-05:00");
+let color = "rosa", wrap = "rojo";
+
+async function rpc(fn, body){
+  const r = await fetch(`${CFG.url}/rest/v1/rpc/${fn}`,{method:"POST",headers:{apikey:CFG.key,Authorization:"Bearer "+CFG.key,"Content-Type":"application/json"},body:JSON.stringify(body)});
+  const j = await r.json().catch(()=>null);
+  if(!r.ok) throw new Error((j && j.message) || "Error de conexión");
+  return j;
+}
+const store = {
+  get(k){try{return JSON.parse(localStorage.getItem("arbol_"+k))}catch(e){return null}},
+  set(k,v){try{localStorage.setItem("arbol_"+k,JSON.stringify(v))}catch(e){}}
+};
+const esc = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function daysLeft(now=new Date()){const d=Math.ceil((OPEN-now)/864e5);return d}
+function setDays(now){const d=daysLeft(now);$("days").textContent=d>1?`Faltan ${d} días`:d===1?"¡Falta 1 día!":"¡Ya es Navidad!"}
+
+/* --- Dibujo del árbol (SVG) --- */
+function treeSVG(c="rosa", gifts=[]){
+  const [a,b]=COLORS[c]||COLORS.rosa, tiers=8, W=400, top=40, step=30;
+  let s=`<svg viewBox="0 0 ${W} 400" role="img" aria-label="Árbol de Navidad con ${gifts.length} regalos">`;
+  s+=`<ellipse cx="200" cy="352" rx="175" ry="32" fill="#e9e2d4"/><ellipse cx="200" cy="344" rx="175" ry="32" fill="#f7f3ec"/>`;
+  s+=`<rect x="190" y="290" width="20" height="40" rx="3" fill="#5a3a22"/>`;
+  const balls=["#d9463b","#3b5b9e","#e8b04b","#fff6e5","#d9463b"];
+  for(let i=tiers-1;i>=0;i--){
+    const y=top+i*step+18, w=34+i*18;
+    s+=`<path d="M${200-w*.62},${y} L${200+w*.62},${y} L${200+w},${y+step+6} Q200,${y+step+20} ${200-w},${y+step+6}Z" fill="${i%2?a:b}"/>`;
+    s+=`<path d="M${200-w},${y+step+4} Q200,${y+step+16} ${200+w},${y+step+4}" stroke="#2b2b2b" stroke-width="1" fill="none" opacity=".5"/>`;
+    for(let k=0;k<=i+1;k++){const x=200-w+(2*w)*(k/(i+1)),yy=y+step+4+Math.sin(k/(i+1)*Math.PI)*8;s+=`<circle cx="${x}" cy="${yy}" r="${i>4?7:5}" fill="${balls[(k+i)%balls.length]}"/>`}
+  }
+  s+=`<path d="M200,8 l7,16 17,1 -13,11 4,17 -15,-9 -15,9 4,-17 -13,-11 17,-1z" fill="#e8b04b"/>`;
+  const n=Math.min(gifts.length,18);
+  for(let i=0;i<n;i++){
+    const row=i<9?0:1, idx=i%9, x=200+(idx%2?1:-1)*Math.ceil(idx/2)*36-16, y=row?318:332, col=WRAPS[gifts[i].wrap]||WRAPS.rojo;
+    s+=`<g transform="translate(${x},${y})"><rect width="32" height="26" rx="3" fill="${col}"/><rect x="13" width="6" height="26" fill="#fff" opacity=".85"/><rect y="9" width="32" height="6" fill="#fff" opacity=".85"/><path d="M16,0 q-10,-12 -12,-2 q6,4 12,2 q6,2 12,-2 q-2,-10 -12,2" fill="#fff"/></g>`;
+  }
+  return s+"</svg>";
+}
+
+function chips(el, map, cur, onPick){
+  el.innerHTML=Object.entries(map).map(([k,v])=>`<button type="button" class="chip" aria-label="${k}" aria-pressed="${k===cur}" data-k="${k}" style="background:${Array.isArray(v)?v[0]:v}"></button>`).join("");
+  el.onclick=e=>{const b=e.target.closest(".chip");if(!b)return;el.querySelectorAll(".chip").forEach(c=>c.setAttribute("aria-pressed",c===b));onPick(b.dataset.k)};
+}
+
+/* --- Pantallas --- */
+function show(id){["home","tree","missing"].forEach(s=>$(s).classList.toggle("hide",s!==id))}
+
+function home(){
+  show("home"); setDays();
+  $("homeTree").innerHTML=treeSVG(color,[{wrap:"rojo"},{wrap:"dorado"},{wrap:"azul"},{wrap:"verde"}]);
+  chips($("colorChips"),COLORS,color,k=>{color=k;$("homeTree").innerHTML=treeSVG(color,[{wrap:"rojo"},{wrap:"dorado"},{wrap:"azul"},{wrap:"verde"}])});
+}
+
+$("createForm").onsubmit=async e=>{
+  e.preventDefault(); const b=$("createBtn"); b.disabled=true; $("createErr").textContent="";
+  try{
+    const r=await rpc("arbol_create_tree",{p_name:$("cName").value.trim(),p_color:color});
+    store.set(r.id,{code:r.code}); store.set("mine",r.id); store.set("fresh_"+r.id,true);
+    location.search="?a="+r.id;
+  }catch(err){$("createErr").textContent=err.message;b.disabled=false}
+};
+$("loginForm").onsubmit=async e=>{
+  e.preventDefault(); $("loginErr").textContent="";
+  const id=$("lId").value.trim().split(/[?=\/]/).pop().toLowerCase(), code=$("lCode").value.trim().toUpperCase();
+  try{await rpc("arbol_open",{p_id:id,p_code:code});store.set(id,{code});location.search="?a="+id}
+  catch(err){$("loginErr").textContent=err.message}
+};
+
+async function tree(id){
+  let t; try{t=await rpc("arbol_get_tree",{p_id:id})}catch(e){t=null}
+  if(!t){show("missing");return}
+  show("tree"); const now=new Date(t.now); setDays(now);
+  const open=now>=new Date(t.open_at), n=t.gifts.length;
+  document.title=`El árbol de ${t.name}`;
+  $("tTitle").textContent=`El árbol de ${t.name}`;
+  $("treeArt").innerHTML=treeSVG(t.color,t.gifts);
+  $("tCount").textContent=n?`${n} ${n===1?"regalo":"regalos"} bajo el árbol`:"Todavía no hay regalos.";
+  $("tOpen").textContent=open?"¡Ya se pueden abrir!":"Se abren el 25 de diciembre.";
+  const mine=store.get(id);
+  if(mine&&mine.code){
+    $("ownerBox").classList.remove("hide");
+    const url=location.origin+location.pathname+"?a="+id;
+    $("shareUrl").value=url;
+    $("waBtn").href="https://wa.me/?text="+encodeURIComponent(`Déjame un regalo en mi árbol, lo abro el 25 🎄\n${url}`);
+    $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(url);$("copyBtn").textContent="¡Listo!"}catch(e){$("shareUrl").select()}};
+    if(store.get("fresh_"+id)){$("codeBox").classList.remove("hide");$("codeShow").textContent=mine.code}
+    try{
+      const o=await rpc("arbol_open",{p_id:id,p_code:mine.code});
+      if(!o.locked){$("openedCard").classList.remove("hide");
+        $("msgs").innerHTML=o.gifts.length?o.gifts.map((g,i)=>`<div class="msg" style="border-color:${WRAPS[g.wrap]||WRAPS.rojo};animation-delay:${i*.12}s"><b>De: ${esc(g.from)}</b><p>${esc(g.message)}</p></div>`).join(""):"<p>No llegaron regalos esta vez.</p>";}
+    }catch(e){}
+  }else if(!open){
+    $("giftForm").classList.remove("hide"); $("gTitle").textContent=`Déjale un regalo a ${t.name}`;
+    chips($("wrapChips"),WRAPS,wrap,k=>wrap=k);
+  }
+  $("giftForm").onsubmit=async e=>{
+    e.preventDefault(); const b=$("giftBtn"); b.disabled=true; $("giftErr").textContent="";
+    try{
+      await rpc("arbol_add_gift",{p_tree:id,p_from:$("gFrom").value.trim(),p_message:$("gMsg").value.trim(),p_wrap:wrap});
+      $("giftForm").classList.add("hide"); $("thanks").classList.remove("hide");
+      t.gifts.push({wrap}); $("treeArt").innerHTML=treeSVG(t.color,t.gifts);
+      const m=t.gifts.length; $("tCount").textContent=`${m} ${m===1?"regalo":"regalos"} bajo el árbol`;
+    }catch(err){$("giftErr").textContent=err.message;b.disabled=false}
+  };
+}
+
+if(CFG.donateUrl.startsWith("https://")){const d=$("donateBtn");d.href=CFG.donateUrl;d.style.display="flex"}
+const id=new URLSearchParams(location.search).get("a");
+id?tree(id.toLowerCase()):home();
+}
+</script>
+</body>
+</html>
