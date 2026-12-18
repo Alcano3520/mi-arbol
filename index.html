@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src https://syxzopyevfuwymmltbwn.supabase.co; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name="referrer" content="no-referrer">
-<title>Mi Árbol · Déjame un regalo</title>
-<meta name="description" content="Crea tu árbol de Navidad en 3D, comparte el link y tus amigos te dejan regalos con mensajes que se abren el 25 de diciembre.">
-<meta property="og:title" content="Déjame un regalo en mi árbol 🎄">
-<meta property="og:description" content="Los regalos se abren el 25 de diciembre.">
+<title>Mi Árbol · Mensajes sorpresa</title>
+<meta name="description" content="Crea tu árbol de Navidad, tu Año Viejo, tu cápsula del tiempo o tu pastel de cumpleaños en 3D. Tus amigos te dejan mensajes que se abren en la fecha especial.">
+<meta property="og:title" content="Déjame un mensaje sorpresa 🎁">
+<meta property="og:description" content="Árbol de Navidad, Año Viejo, cápsula del tiempo y cumpleaños.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -52,25 +52,30 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
 .donate{display:none;margin:0 auto 12px;max-width:320px;background:var(--acc);color:var(--dark)}
+.don{background:var(--acc);color:var(--dark)}.alt2{background:#1f5fbf;color:#fff}
+#occChips .pill{min-height:48px;font-size:15px}
+.burn{background:linear-gradient(90deg,#ff5a1f,#ffb347);color:#2b0e00;font-size:18px}
 .hide{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <main>
-  <div class="top"><a href="./">Mi Árbol</a><span class="badge" id="days"></span></div>
+  <div class="top"><a href="./">Mi Árbol 🎁</a><span class="badge" id="days"></span></div>
 
   <section id="home" class="hide">
-    <h1>Tu árbol de Navidad, lleno de mensajes.</h1>
-    <p class="sub">Comparte tu link. Tus amigos dejan regalos. Se abren el 25.</p>
+    <div class="chips" id="occChips" style="margin-bottom:16px"></div>
+    <h1 id="homeTitle">Tu árbol de Navidad, lleno de mensajes.</h1>
+    <p class="sub" id="homePitch">Comparte tu link. Tus amigos dejan regalos. Se abren el 25.</p>
     <div class="stage" id="homeStage"><span class="hint">Arrastra para girar</span></div>
     <form class="card" id="createForm" autocomplete="off">
-      <h2>Crea tu árbol</h2>
+      <h2 id="createTitle">Crea tu árbol</h2>
       <label for="cName">Tu nombre</label>
       <input id="cName" maxlength="40" placeholder="Ej: Daniel" required>
-      <span class="lbl">Modelo</span><div class="chips" id="modelChips"></div>
-      <span class="lbl">Color</span><div class="chips" id="colorChips"></div>
-      <span class="lbl">Adornos</span><div class="chips" id="decoChips"></div>
+      <div id="dateRow" class="hide"><label for="cDate">Fecha de tu cumpleaños</label><input type="date" id="cDate"></div>
+      <span class="lbl" id="lblModel">Modelo</span><div class="chips" id="modelChips"></div>
+      <span class="lbl" id="lblColor">Color</span><div class="chips" id="colorChips"></div>
+      <span class="lbl" id="lblDeco">Adornos</span><div class="chips" id="decoChips"></div>
       <div class="hp" aria-hidden="true"><label for="cWeb">No llenar</label><input id="cWeb" tabindex="-1" autocomplete="off"></div>
       <button class="btn" id="createBtn">Crear mi árbol</button>
       <div class="err" id="createErr" role="alert"></div>
@@ -84,6 +89,7 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
       <button class="btn alt" id="loginBtn">Entrar</button>
       <div class="err" id="loginErr" role="alert"></div>
     </form>
+    <div class="card hide" id="donateHome"></div>
   </section>
 
   <section id="tree" class="hide">
@@ -94,7 +100,7 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
 
     <div id="ownerBox" class="hide">
       <div class="card">
-        <h2>Comparte tu árbol</h2>
+        <h2>Compártelo con tus amigos</h2>
         <div class="link" style="margin-top:12px"><input id="shareUrl" readonly aria-label="Link de tu árbol"><button id="copyBtn" type="button">Copiar</button></div>
         <a class="btn" id="waBtn" target="_blank" rel="noopener noreferrer">Compartir por WhatsApp</a>
         <div id="codeBox" class="hide">
@@ -103,7 +109,9 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
           <p class="note">Toma captura. No se lo pases a nadie.</p>
         </div>
       </div>
-      <div class="card hide" id="openedCard"><h2>Tus regalos 🎁</h2><div id="msgs"></div></div>
+      <button class="btn burn hide" id="burnBtn" type="button">🔥 ¡Quemar el Año Viejo!</button>
+      <div class="card hide" id="openedCard"><h2 id="openedTitle">Tus regalos 🎁</h2><div id="msgs"></div></div>
+      <div class="card hide" id="donateOwner"></div>
     </div>
 
     <form class="card hide" id="giftForm" autocomplete="off">
@@ -112,29 +120,35 @@ footer{text-align:center;font-size:14px;opacity:.85;padding:10px 18px 30px}
       <input id="gFrom" maxlength="40" required>
       <label for="gMsg">Tu mensaje</label>
       <textarea id="gMsg" maxlength="500" required placeholder="Escribe algo bonito…"></textarea>
-      <span class="lbl">Papel de regalo</span><div class="chips" id="wrapChips"></div>
-      <span class="lbl">Forma de la caja</span><div class="chips" id="shapeChips"></div>
+      <span class="lbl" id="lblWrap">Papel de regalo</span><div class="chips" id="wrapChips"></div>
+      <div id="shapeRow"><span class="lbl">Forma de la caja</span><div class="chips" id="shapeChips"></div></div>
       <div class="hp" aria-hidden="true"><label for="gWeb">No llenar</label><input id="gWeb" tabindex="-1" autocomplete="off"></div>
       <button class="btn" id="giftBtn">Dejar mi regalo</button>
       <div class="err" id="giftErr" role="alert"></div>
     </form>
     <div class="card hide" id="thanks">
-      <h2>¡Regalo dejado! 🎉</h2>
-      <p>Se abrirá el 25 de diciembre. Mientras tanto…</p>
-      <a class="btn" href="./">Crea tu propio árbol</a>
+      <h2 id="thanksTitle">¡Regalo dejado! 🎉</h2>
+      <p id="thanksText">Mientras tanto…</p>
+      <a class="btn" id="ownLink" href="./">Crea el tuyo</a>
+    </div>
+    <div class="card hide" id="donateThanks"></div>
+    <div class="card hide" id="lateCard">
+      <h2>Ya se abrió 🎉</h2>
+      <p>Llegaste tarde para dejar un mensaje aquí, pero puedes crear el tuyo.</p>
+      <a class="btn" id="lateLink" href="./">Crea el tuyo</a>
     </div>
   </section>
 
   <section id="missing" class="hide">
     <h1>Este árbol no existe.</h1>
-    <a class="btn" href="./">Crear mi árbol</a>
+    <a class="btn" href="./">Crear el mío</a>
   </section>
 </main>
 <footer>
-  <a class="btn donate" id="donateBtn" target="_blank" rel="noopener noreferrer">☕ Apoya este proyecto</a>
   Hecho con cariño en Guayaquil 🇪🇨
 </footer>
 <script src="vendor/three.min.js"></script>
+<script src="scenes.js"></script>
 <script src="app.js"></script>
 </body>
 </html>
